@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction to Networking: Concept Familiarization Curriculum.</title>
+    <style>
+        /* CSS VARIABLES FOR UNIFIED PREMIUM COLOR SCHEME */
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-surface: rgba(22, 30, 49, 0.75);
+            --bg-surface-hover: rgba(31, 41, 64, 0.9);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(6, 182, 212, 0.4);
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --accent-primary: #06b6d4;      /* Cyber Cyan */
+            --accent-secondary: #3b82f6;    /* Tech Blue */
+            --accent-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            --accent-glow: rgba(6, 182, 212, 0.15);
+            
+            --font-family: 'Century Gothic', 'Segoe UI', Arial, sans-serif;
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --shadow-premium: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* RESET & BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* BG CANVAS LAYER */
+        #network-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* SCROLLBAR CONFIGURATION */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-surface);
+            border-radius: 4px;
+            border: 2px solid var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* TYPOGRAPHY COMPONENTS */
+        h1, h2, h3, h4 {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        p {
+            color: var(--text-secondary);
+        }
+
+        /* MAIN WRAPPER */
+        .wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* HEADER & NAVIGATION */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.25rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-primary);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* MOBILE MENU TOGGLE */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            z-index: 101;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 25px;
+            height: 2px;
+            background-color: var(--text-primary);
+            transition: var(--transition-smooth);
+        }
+
+        /* HERO COVER PAGE */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 80px;
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: var(--accent-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 30%, #a5f3fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: var(--transition-smooth);
+            text-decoration: none;
+            cursor: pointer;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: #000;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--text-muted);
+            transform: translateY(-2px);
+        }
+
+        /* INFOGRAPHIC CARD CONTAINER */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .visual-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-premium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* SECTION TEMPLATE STYLES */
+        section {
+            padding: 80px 0;
+            scroll-margin-top: 80px;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 4rem auto;
+        }
+
+        .section-tag {
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: inline-block;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 3vw, 2.75rem);
+            margin-bottom: 1rem;
+        }
+
+        /* COURSE STATISTICS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-premium);
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* EXECUTIVE SUMMARY CARD */
+        .exec-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 3rem;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-premium);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exec-card::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 300px;
+            height: 100%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .exec-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .exec-lead {
+            font-size: 1.35rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        /* GENERAL TWO-COLUMN CARDS */
+        .grid-two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2rem;
+        }
+
+        .premium-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(12px);
+            transition: var(--transition-smooth);
+        }
+
+        .premium-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+            background: var(--bg-surface-hover);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(6, 182, 212, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        /* AUDIENCE & PREREQ DETAILS */
+        .list-premium {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+
+        .list-premium li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .list-premium li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--accent-primary);
+            font-weight: bold;
+        }
+
+        /* PROGRESSIVE SKILL GRID */
+        .outcomes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+            margin-top: 1rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .skill-progress-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.1, 0.8, 0.2, 1);
+            border-radius: 999px;
+        }
+
+        /* TIMELINE LAYOUT FOR PATHWAY */
+        .timeline-container {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding-left: 2rem;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-primary) 0%, rgba(6,182,212,0.1) 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -29px;
+            top: 6px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            border: 3px solid var(--accent-primary);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+            transition: var(--transition-smooth);
+        }
+
+        .timeline-item:hover .timeline-marker {
+            background: var(--accent-primary);
+            transform: scale(1.3);
+        }
+
+        .timeline-content {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .timeline-content:hover {
+            border-color: var(--border-hover);
+        }
+
+        .timeline-tag {
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        /* CURRICULUM MODULES (ACCORDION STYLE) */
+        .curriculum-module-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .curriculum-module-card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .module-header {
+            padding: 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            background: linear-gradient(90deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0) 100%);
+        }
+
+        .module-header-main {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .module-num-badge {
+            background: var(--accent-gradient);
+            color: #000;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .module-title-text h3 {
+            font-size: 1.35rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .module-meta-info {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .module-meta-info span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .module-trigger-icon {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            transition: var(--transition-smooth);
+        }
+
+        .curriculum-module-card.expanded .module-trigger-icon {
+            transform: rotate(180deg);
+            color: var(--accent-primary);
+        }
+
+        .module-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .module-body-content {
+            padding: 0 2rem 2.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 2.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .topics-panel h4, .labs-panel h4 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .topics-list {
+            list-style: none;
+        }
+
+        .topics-list li {
+            position: relative;
+            padding-left: 1.75rem;
+            margin-bottom: 0.875rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .topics-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            box-shadow: 0 0 6px var(--accent-primary);
+        }
+
+        .labs-panel {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .lab-highlight-card {
+            background: rgba(6, 182, 212, 0.03);
+            border-left: 3px solid var(--accent-primary);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1rem;
+        }
+
+        .lab-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .lab-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* LABS EXPLORER SECTION */
+        .labs-explorer-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 3rem;
+            backdrop-filter: blur(16px);
+        }
+
+        .labs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .lab-card-standalone {
+            background: rgba(11, 15, 25, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: var(--transition-smooth);
+        }
+
+        .lab-card-standalone:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+        }
+
+        .lab-badge-blue {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-secondary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        /* ASSESSMENTS DESIGN */
+        .assessments-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* METHODOLOGY ELEMENTS */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* BACK TO TOP COMPONENT */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--accent-gradient);
+            color: #000;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+            transition: var(--transition-smooth);
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6);
+        }
+
+        /* FOOTER BRANDING */
+        footer {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 4rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .footer-info {
+            max-width: 400px;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-copy {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* RESPONSIVE DESIGN - MEDIA QUERIES */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                text-align: center;
+            }
+
+            .hero-badge, .hero-cta-group {
+                justify-content: center;
+            }
+
+            .hero-subtitle {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-visual {
+                order: -1;
+            }
+
+            .module-body-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 80px);
+                background-color: var(--bg-secondary);
+                flex-direction: column;
+                padding: 2rem;
+                transition: var(--transition-smooth);
+                z-index: 99;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .grid-two-col {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 60px 0;
+            }
+        }
+
+        /* PRINT CONFIGURATION */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+
+            header, .back-to-top, #network-canvas, .hero-cta-group, .menu-toggle {
+                display: none !important;
+            }
+
+            .module-body {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            .curriculum-module-card, .premium-card, .exec-card, .lab-card-standalone {
+                border: 1px solid #000 !important;
+                background: transparent !important;
+                page-break-inside: avoid;
+                color: black !important;
+            }
+
+            p, li, span, h1, h2, h3, h4 {
+                color: black !important;
+            }
+
+            .module-body-content {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS BACKGROUND LAYER FOR NEURAL NETWORK GRAPHICS -->
+    <canvas id="network-canvas"></canvas>
+
+    <!-- HEADER & MENU -->
+    <header id="main-header">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);">
+                    <rect x="16" y="16" width="6" height="6" rx="1" />
+                    <rect x="2" y="16" width="6" height="6" rx="1" />
+                    <rect x="9" y="2" width="6" height="6" rx="1" />
+                    <path d="M12 8v8M5 16v-4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4" />
+                </svg>
+                <span>Curriculum.</span>
+            </a>
+            
+            <button class="menu-toggle" aria-label="Toggle Navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#overview" class="nav-link active">Overview</a></li>
+                    <li><a href="#objectives" class="nav-link">Objectives</a></li>
+                    <li><a href="#audience" class="nav-link">Audience</a></li>
+                    <li><a href="#pathway" class="nav-link">Pathway</a></li>
+                    <li><a href="#curriculum" class="nav-link">Curriculum</a></li>
+                    <li><a href="#labs" class="nav-link">Labs</a></li>
+                    <li><a href="#assessments" class="nav-link">Assessments</a></li>
+                    <li><a href="#methodology" class="nav-link">Methodology</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- COVER / HERO BANNER -->
+        <section class="hero" id="home">
+            <div class="wrapper">
+                <div class="hero-grid">
+                    <div class="hero-text">
+                        <div class="hero-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Familiarization & Conceptual Foundations
+                        </div>
+                        <h1 class="hero-title">Networking Basics, Switching, Routing & Troubleshooting.</h1>
+                        <p class="hero-subtitle" style="margin-bottom: 1rem;">An introductory training program designed to demystify complex networking topics. Build clear conceptual familiarity with how data travels, how switches forward frames, and how to logically diagnose common connectivity issues.</p>
+                        <p style="color: var(--accent-primary); font-size: 0.9rem; margin-bottom: 2.5rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600;">Designed by SREEDEV.</p>
+                        <div class="hero-cta-group">
+                            <a href="#curriculum" class="btn btn-primary">
+                                Explore Curriculum
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </a>
+                            <a href="#labs" class="btn btn-secondary">Review Discovery Labs</a>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="visual-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <span style="font-weight: 700; color: var(--text-primary);">Network Conceptual Map</span>
+                                <span style="font-size: 0.8rem; color: var(--accent-primary); background: rgba(6,182,212,0.1); padding: 0.2rem 0.5rem; border-radius: 4px;">Familiarization</span>
+                            </div>
+                            <!-- Minimal Visual Infographic -->
+                            <div style="height: 120px; display: flex; align-items: flex-end; gap: 10px; margin-bottom: 1.5rem;">
+                                <div style="width: 100%; height: 25%; background: var(--border-hover); border-radius: 4px;"></div>
+                                <div style="width: 100%; height: 45%; background: var(--accent-gradient); border-radius: 4px;"></div>
+                                <div style="width: 100%; height: 60%; background: var(--border-hover); border-radius: 4px;"></div>
+                                <div style="width: 100%; height: 80%; background: var(--accent-gradient); border-radius: 4px;"></div>
+                                <div style="width: 100%; height: 95%; background: var(--border-hover); border-radius: 4px;"></div>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: space-between;">
+                                <div>
+                                    <p style="font-size: 0.75rem; color: var(--text-muted);">Data Packets</p>
+                                    <p style="font-weight: bold; color: var(--accent-primary);">Demystified</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 0.75rem; color: var(--text-muted);">OSI Structure</p>
+                                    <p style="font-weight: bold; color: var(--accent-primary);">Mapped</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 0.75rem; color: var(--text-muted);">Prerequisites</p>
+                                    <p style="font-weight: bold; color: var(--accent-primary);">None</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COURSE STATISTICS INTERACTIVE PANEL -->
+        <section style="padding: 0; position: relative; z-index: 10;">
+            <div class="wrapper">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="5">0</div>
+                        <div class="stat-label">Total Modules</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="49">0</div>
+                        <div class="stat-label">Conceptual Topics</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="10">0</div>
+                        <div class="stat-label">Discovery Labs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="30">0</div>
+                        <div class="stat-label">Estimated Hours</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COURSE OVERVIEW & EXECUTIVE SUMMARY -->
+        <section id="overview">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Value Proposition</span>
+                    <h2 class="section-title">Course Overview & Executive Summary</h2>
+                    <p>Building foundational familiarity with network operations. Perfect for students and teams establishing a starting baseline in information technologies.</p>
+                </div>
+
+                <div class="exec-card">
+                    <div class="exec-content">
+                        <p class="exec-lead">This course focuses on introductory understanding, bridging primary network definitions with clear, accessible logic. Rather than high-stress configuration, the program delivers a comfortable environment to learn what networks are, how they operate, and why their elements communicate.</p>
+                        <p style="color: var(--text-secondary);">By walking systematically through structural layers, IP addresses, switching fundamentals, basic routing logic, and diagnostic commands, students move past abstract terminology. They build a solid vocabulary and clear conceptual models to approach computing systems confidently.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COURSE OBJECTIVES -->
+        <section id="objectives">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Core Competencies</span>
+                    <h2 class="section-title">Program Learning Objectives</h2>
+                    <p>Designed to deliver targeted conceptual familiarity mapped directly to foundational IT and computer literacy expectations.</p>
+                </div>
+
+                <div class="grid-two-col">
+                    <div class="premium-card">
+                        <div class="card-icon">
+                            <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                        </div>
+                        <h3>Architectural Vocabulary</h3>
+                        <p style="margin-top: 0.5rem;">Deconstruct and translate major network architectures like the OSI Reference Model and TCP/IP stack to easily describe how modern physical devices interact.</p>
+                    </div>
+
+                    <div class="premium-card">
+                        <div class="card-icon">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </div>
+                        <h3>IP Logical Comprehension</h3>
+                        <p style="margin-top: 0.5rem;">Develop a clear spatial understanding of IPv4 formats, subnet scopes, private vs. public addressing, and how default gateways map system traffic.</p>
+                    </div>
+
+                    <div class="premium-card">
+                        <div class="card-icon">
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                        </div>
+                        <h3>Familiarity with Switching & Routing</h3>
+                        <p style="margin-top: 0.5rem;">Distinguish local Layer-2 switching operations from global Layer-3 routing mechanics, highlighting how networks remain organized and path-connected.</p>
+                    </div>
+
+                    <div class="premium-card">
+                        <div class="card-icon">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+                        </div>
+                        <h3>Basic Diagnostics</h3>
+                        <p style="margin-top: 0.5rem;">Learn a simplified approach to common connectivity issues by verifying local network settings, checking physical components, and using ping/traceroute.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TARGET AUDIENCE & PREREQUISITES -->
+        <section id="audience">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Candidate Profile</span>
+                    <h2 class="section-title">Target Audience & Prerequisites</h2>
+                    <p>This introductory curriculum is designed for complete accessibility across academic and business disciplines.</p>
+                </div>
+
+                <div class="grid-two-col">
+                    <div class="premium-card">
+                        <h3>Who Should Enroll</h3>
+                        <p style="margin-top: 0.5rem; margin-bottom: 1.5rem;">This content serves teams and students stepping into the network landscape:</p>
+                        <ul class="list-premium">
+                            <li><strong>Beginning Students:</strong> College/university students and IT initiates seeking an accessible, terminology-focused primer on systems logic.</li>
+                            <li><strong>Non-Technical Business Professionals:</strong> Managers, Sales Executives, and Analysts who want to communicate effectively with technical groups.</li>
+                            <li><strong>Aspiring Support Staff:</strong> Entry-level helpdesk agents looking to grasp network basics and diagnostic terminology.</li>
+                            <li><strong>Tech Hobbyists:</strong> Enthusiasts wanting to build logical mental models of home and office networks.</li>
+                        </ul>
+                    </div>
+
+                    <div class="premium-card">
+                        <h3>Prerequisite Standards</h3>
+                        <p style="margin-top: 0.5rem; margin-bottom: 1.5rem;">This program assumes no prior technical specialization:</p>
+                        <ul class="list-premium">
+                            <li><strong>No Certifications Required:</strong> This is a conceptual introduction. No background in networking or server administration is expected.</li>
+                            <li><strong>Standard Computer Literacy:</strong> Basic familiarity with navigating desktop operating systems and standard web browsers.</li>
+                            <li><strong>Logical Curiosity:</strong> An interest in how physical cables, routers, and application protocols cooperate to load online content.</li>
+                            <li><strong>Zero Coding Background:</strong> No scripting or command-line scripting experience is needed to succeed in this course.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LEARNING OUTCOMES & SKILL DEVELOPMENT -->
+        <section id="pathway">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Capability Matrix</span>
+                    <h2 class="section-title">Target Familiarity Outcomes</h2>
+                    <p>Acquire clear, structural insight and confidence in how foundational networking works.</p>
+                </div>
+
+                <div class="outcomes-grid">
+                    <div class="premium-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight:700;">OSI & TCP/IP Layer Mapping</span>
+                            <span style="color:var(--accent-primary); font-weight:bold;">100%</span>
+                        </div>
+                        <p style="font-size: 0.9rem;">Map common activities (like surfing the web or sending mail) directly to their respective logical protocol layers.</p>
+                        <div class="skill-progress-bar">
+                            <div class="skill-progress-fill" data-width="100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="premium-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight:700;">IP Segment Recognition</span>
+                            <span style="color:var(--accent-primary); font-weight:bold;">90%</span>
+                        </div>
+                        <p style="font-size: 0.9rem;">Distinguish between public and private IP scopes, network boundaries, host targets, and gateway roles.</p>
+                        <div class="skill-progress-bar">
+                            <div class="skill-progress-fill" data-width="90%"></div>
+                        </div>
+                    </div>
+
+                    <div class="premium-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight:700;">Logical Device Identification</span>
+                            <span style="color:var(--accent-primary); font-weight:bold;">95%</span>
+                        </div>
+                        <p style="font-size: 0.9rem;">Instantly identify the distinct operational purpose of hubs, switches, and routers within structural environments.</p>
+                        <div class="skill-progress-bar">
+                            <div class="skill-progress-fill" data-width="95%"></div>
+                        </div>
+                    </div>
+
+                    <div class="premium-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight:700;">Essential Tool Familiarity</span>
+                            <span style="color:var(--accent-primary); font-weight:bold;">85%</span>
+                        </div>
+                        <p style="font-size: 0.9rem;">Confidently open a terminal environment and execute basic diagnostic checks like ping, traceroute, and arp lookup.</p>
+                        <div class="skill-progress-bar">
+                            <div class="skill-progress-fill" data-width="85%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEARNING PATH TIMELINE -->
+                <div style="margin-top: 5rem;">
+                    <h3 style="text-align: center; margin-bottom: 3rem;">Program Progression Roadmap</h3>
+                    <div class="timeline-container">
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-tag">Phase 1</span>
+                                <h4>Introduction to Components</h4>
+                                <p>Discover basic network models, topologies (LAN, WAN, MAN, WLAN), and fundamental physical devices.</p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-tag">Phase 2</span>
+                                <h4>Data Flow Logic</h4>
+                                <p>Learn the OSI and TCP/IP reference stacks to see how data encapsulates as it travels across systems.</p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-tag">Phase 3</span>
+                                <h4>Logical Subdivide</h4>
+                                <p>Build familiarity with IP addresses, subnet structures, switching frames, and fundamental routing pathways.</p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-tag">Phase 4</span>
+                                <h4>Discovery Troubleshooting</h4>
+                                <p>Demystify simple network failures, learning step-by-step diagnostic paths to test connectivity.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DETAILED CURRICULUM -->
+        <section id="curriculum">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Syllabus Breakdown</span>
+                    <h2 class="section-title">Detailed Curriculum</h2>
+                    <p>Expand each module below to view the exact course subtopics, foundational objectives, and conceptual focuses included in the program.</p>
+                </div>
+
+                <!-- MODULE 1 -->
+                <div class="curriculum-module-card">
+                    <div class="module-header">
+                        <div class="module-header-main">
+                            <div class="module-num-badge">01</div>
+                            <div class="module-title-text">
+                                <h3>Module 1: Networking Basics</h3>
+                                <div class="module-meta-info">
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Introductory Focus
+                                    </span>
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3a2.5 2.5 0 0 1 2.5-2.5H20v16.5H6.5a2.5 2.5 0 0 0-2.5 2.5z"/></svg>
+                                        15 Conceptual Subtopics
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="module-trigger-icon">▼</div>
+                    </div>
+                    <div class="module-body">
+                        <div class="module-body-content">
+                            <div class="topics-panel">
+                                <h4>Topics Covered</h4>
+                                <ul class="topics-list">
+                                    <li>Introduction to Computer Networks</li>
+                                    <li>Types of Networks (LAN, WAN, MAN, WLAN)</li>
+                                    <li>Network Topologies</li>
+                                    <li>Network Devices and Their Functions</li>
+                                    <li>OSI Reference Model</li>
+                                    <li>TCP/IP Model</li>
+                                    <li>Data Encapsulation and Decapsulation</li>
+                                    <li>Common Network Protocols and Services</li>
+                                    <li>HTTP/HTTPS</li>
+                                    <li>DNS</li>
+                                    <li>DHCP</li>
+                                    <li>FTP</li>
+                                    <li>SSH</li>
+                                    <li>Telnet</li>
+                                </ul>
+                            </div>
+                            <div class="labs-panel">
+                                <h4>Familiarization Focus</h4>
+                                <div class="lab-highlight-card">
+                                    <div class="lab-title">Core Objective</div>
+                                    <p class="lab-desc">Visually observe the path of application data, recognizing how names (like websites) map to system parameters.</p>
+                                </div>
+                                <div class="lab-highlight-card" style="margin-bottom:0;">
+                                    <div class="lab-title">Key Familiarity Concept</div>
+                                    <p class="lab-desc">Understand how physical cables, network interfaces, and layered logical concepts protect and deliver data packets.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE 2 -->
+                <div class="curriculum-module-card">
+                    <div class="module-header">
+                        <div class="module-header-main">
+                            <div class="module-num-badge">02</div>
+                            <div class="module-title-text">
+                                <h3>Module 2: IP Addressing Fundamentals</h3>
+                                <div class="module-meta-info">
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Introductory Focus
+                                    </span>
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3a2.5 2.5 0 0 1 2.5-2.5H20v16.5H6.5a2.5 2.5 0 0 0-2.5 2.5z"/></svg>
+                                        9 Conceptual Subtopics
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="module-trigger-icon">▼</div>
+                    </div>
+                    <div class="module-body">
+                        <div class="module-body-content">
+                            <div class="topics-panel">
+                                <h4>Topics Covered</h4>
+                                <ul class="topics-list">
+                                    <li>IPv4 Address Structure</li>
+                                    <li>Public and Private IP Addressing</li>
+                                    <li>Network and Host Portions</li>
+                                    <li>Subnet Masks</li>
+                                    <li>Subnetting Concepts</li>
+                                    <li>VLSM Overview</li>
+                                    <li>Default Gateway</li>
+                                    <li>ARP Fundamentals</li>
+                                    <li>ICMP and Connectivity Testing</li>
+                                </ul>
+                            </div>
+                            <div class="labs-panel">
+                                <h4>Familiarization Focus</h4>
+                                <div class="lab-highlight-card">
+                                    <div class="lab-title">Core Objective</div>
+                                    <p class="lab-desc">Unpack IPv4 addresses visually, identifying where the local network ends and the external host begins.</p>
+                                </div>
+                                <div class="lab-highlight-card" style="margin-bottom:0;">
+                                    <div class="lab-title">Key Familiarity Concept</div>
+                                    <p class="lab-desc">Learn why devices require subnet masks to identify local devices and gateways to reach internet destinations.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE 3 -->
+                <div class="curriculum-module-card">
+                    <div class="module-header">
+                        <div class="module-header-main">
+                            <div class="module-num-badge">03</div>
+                            <div class="module-title-text">
+                                <h3>Module 3: Switching Fundamentals</h3>
+                                <div class="module-meta-info">
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Introductory Focus
+                                    </span>
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3a2.5 2.5 0 0 1 2.5-2.5H20v16.5H6.5a2.5 2.5 0 0 0-2.5 2.5z"/></svg>
+                                        10 Conceptual Subtopics
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="module-trigger-icon">▼</div>
+                    </div>
+                    <div class="module-body">
+                        <div class="module-body-content">
+                            <div class="topics-panel">
+                                <h4>Topics Covered</h4>
+                                <ul class="topics-list">
+                                    <li>Ethernet Fundamentals</li>
+                                    <li>MAC Addressing</li>
+                                    <li>Switch Operation</li>
+                                    <li>MAC Address Table Learning Process</li>
+                                    <li>Collision Domains and Broadcast Domains</li>
+                                    <li>VLAN Concepts</li>
+                                    <li>VLAN Membership</li>
+                                    <li>Access and Trunk Ports</li>
+                                    <li>Inter-VLAN Communication Overview</li>
+                                    <li>Spanning Tree Protocol (STP) Fundamentals</li>
+                                </ul>
+                            </div>
+                            <div class="labs-panel">
+                                <h4>Familiarization Focus</h4>
+                                <div class="lab-highlight-card">
+                                    <div class="lab-title">Core Objective</div>
+                                    <p class="lab-desc">Understand how switches learn MAC addresses dynamically, avoiding broadcast traffic overload.</p>
+                                </div>
+                                <div class="lab-highlight-card" style="margin-bottom:0;">
+                                    <div class="lab-title">Key Familiarity Concept</div>
+                                    <p class="lab-desc">Discover how virtual segmentation (VLANs) keeps separate company divisions private and logically contained.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE 4 -->
+                <div class="curriculum-module-card">
+                    <div class="module-header">
+                        <div class="module-header-main">
+                            <div class="module-num-badge">04</div>
+                            <div class="module-title-text">
+                                <h3>Module 4: Routing Fundamentals</h3>
+                                <div class="module-meta-info">
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Introductory Focus
+                                    </span>
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3a2.5 2.5 0 0 1 2.5-2.5H20v16.5H6.5a2.5 2.5 0 0 0-2.5 2.5z"/></svg>
+                                        13 Conceptual Subtopics
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="module-trigger-icon">▼</div>
+                    </div>
+                    <div class="module-body">
+                        <div class="module-body-content">
+                            <div class="topics-panel">
+                                <h4>Topics Covered</h4>
+                                <ul class="topics-list">
+                                    <li>Role of a Router</li>
+                                    <li>Routing Concepts</li>
+                                    <li>Routing Table Components</li>
+                                    <li>Connected Routes</li>
+                                    <li>Static Routing</li>
+                                    <li>Default Routing</li>
+                                    <li>Dynamic Routing Overview</li>
+                                    <li>Distance Vector and Link-State Concepts</li>
+                                    <li>Introduction to Routing Protocols</li>
+                                    <li>RIP</li>
+                                    <li>OSPF</li>
+                                    <li>EIGRP</li>
+                                    <li>Route Selection Process</li>
+                                    <li>Administrative Distance and Metric Concepts</li>
+                                </ul>
+                            </div>
+                            <div class="labs-panel">
+                                <h4>Familiarization Focus</h4>
+                                <div class="lab-highlight-card">
+                                    <div class="lab-title">Core Objective</div>
+                                    <p class="lab-desc">Deconstruct routing tables to trace how routers choose optimal paths to forward outbound data packets.</p>
+                                </div>
+                                <div class="lab-highlight-card" style="margin-bottom:0;">
+                                    <div class="lab-title">Key Familiarity Concept</div>
+                                    <p class="lab-desc">Understand why routing protocols (like RIP, OSPF, EIGRP) exchange topology updates automatically.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE 5 -->
+                <div class="curriculum-module-card">
+                    <div class="module-header">
+                        <div class="module-header-main">
+                            <div class="module-num-badge">05</div>
+                            <div class="module-title-text">
+                                <h3>Module 5: Network Troubleshooting</h3>
+                                <div class="module-meta-info">
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Introductory Focus
+                                    </span>
+                                    <span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3a2.5 2.5 0 0 1 2.5-2.5H20v16.5H6.5a2.5 2.5 0 0 0-2.5 2.5z"/></svg>
+                                        10 Conceptual Subtopics
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="module-trigger-icon">▼</div>
+                    </div>
+                    <div class="module-body">
+                        <div class="module-body-content">
+                            <div class="topics-panel">
+                                <h4>Topics Covered</h4>
+                                <ul class="topics-list">
+                                    <li>Structured Troubleshooting Methodologies</li>
+                                    <li>OSI-Based Troubleshooting Approach</li>
+                                    <li>Common Layer 1 Issues</li>
+                                    <li>Common Layer 2 Issues</li>
+                                    <li>Common Layer 3 Issues</li>
+                                    <li>IP Addressing and Connectivity Problems</li>
+                                    <li>VLAN and Switching Issues</li>
+                                    <li>Routing and Reachability Issues</li>
+                                    <li>Network Verification and Diagnostic Commands</li>
+                                    <li>Troubleshooting Case Studies and Production Scenarios</li>
+                                </ul>
+                            </div>
+                            <div class="labs-panel">
+                                <h4>Familiarization Focus</h4>
+                                <div class="lab-highlight-card">
+                                    <div class="lab-title">Core Objective</div>
+                                    <p class="lab-desc">Establish structured thinking using logical troubleshooting methods instead of guessing configurations randomly.</p>
+                                </div>
+                                <div class="lab-highlight-card" style="margin-bottom:0;">
+                                    <div class="lab-title">Key Familiarity Concept</div>
+                                    <p class="lab-desc">Practice tracing connection issues systematically down physical, logical, routing, and switching layers.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- HANDS-ON LABS BLUEPRINT -->
+        <section id="labs">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Practice Environments</span>
+                    <h2 class="section-title">Hands-on Concept Labs</h2>
+                    <p>Designed for basic observation. Explore interactive environments to see exactly how network data flows.</p>
+                </div>
+
+                <div class="labs-explorer-box">
+                    <h3>Introductory Observation Environments</h3>
+                    <p style="margin-bottom: 2rem;">Visual exercises designed to connect abstract network concepts to clear processes.</p>
+                    
+                    <div class="labs-grid">
+                        <div class="lab-card-standalone">
+                            <span class="lab-badge-blue">LAB SET 01</span>
+                            <h4 style="margin-bottom: 0.5rem;">Visual Packet Walkthrough</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Use simple visual simulation tools to slow down and trace a web request as it encapsulates, hops routers, and decapsulates.</p>
+                            <span style="font-size: 0.8rem; color: var(--accent-primary); font-weight: bold;">Focus: Packet Exploration & Tracking</span>
+                        </div>
+
+                        <div class="lab-card-standalone">
+                            <span class="lab-badge-blue">LAB SET 02</span>
+                            <h4 style="margin-bottom: 0.5rem;">The Address Mapping Laboratory</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Learn to divide network and host addresses. Connect mock laptops together and configure correct gateways to establish basic pings.</p>
+                            <span style="font-size: 0.8rem; color: var(--accent-primary); font-weight: bold;">Focus: IPv4 & Subnet Mask Dividers</span>
+                        </div>
+
+                        <div class="lab-card-standalone">
+                            <span class="lab-badge-blue">LAB SET 03</span>
+                            <h4 style="margin-bottom: 0.5rem;">Interactive Command Diagnostics</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Open local terminal prompts and run benign verification commands (ping, ipconfig, nslookup, arp) to understand your host settings.</p>
+                            <span style="font-size: 0.8rem; color: var(--accent-primary); font-weight: bold;">Focus: Local CLI Discovery Tools</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ASSESSMENTS -->
+        <section id="assessments">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Evaluation Framework</span>
+                    <h2 class="section-title">Program Assessments</h2>
+                    <p>We use simple conceptual reviews to help students feel comfortable with key definitions and network components.</p>
+                </div>
+
+                <div class="assessments-row">
+                    <div class="premium-card">
+                        <h3>Logical Terminology Quizzes</h3>
+                        <p style="margin-top: 0.5rem; margin-bottom: 1rem;">End-of-module conceptual reviews covering definitions, protocol names, layer models, and device differences.</p>
+                        <span style="font-weight: bold; color: var(--accent-primary);">Assessment Target: Core Vocabulary</span>
+                    </div>
+
+                    <div class="premium-card">
+                        <h3>IP Structure Reviews</h3>
+                        <p style="margin-top: 0.5rem; margin-bottom: 1rem;">Guided checks requiring students to identify public vs. private IPs and recognize logical network ranges.</p>
+                        <span style="font-weight: bold; color: var(--accent-primary);">Assessment Target: Basic Addressing Logic</span>
+                    </div>
+
+                    <div class="premium-card">
+                        <h3>Basic Diagnostics Exercises</h3>
+                        <p style="margin-top: 0.5rem; margin-bottom: 1rem;">A simple, guided scenario where students use a ping or traceroute result to pinpoint a mock failure.</p>
+                        <span style="font-weight: bold; color: var(--accent-primary);">Assessment Target: Basic Diagnostic Thinking</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRAINING METHODOLOGY -->
+        <section id="methodology">
+            <div class="wrapper">
+                <div class="section-header">
+                    <span class="section-tag">Educational Philosophy</span>
+                    <h2 class="section-title">Training Methodology</h2>
+                    <p>We focus on dynamic, visual-centric explanations to help students understand foundational network logic.</p>
+                </div>
+
+                <div class="method-grid">
+                    <div class="premium-card">
+                        <h4>Flipped Classroom</h4>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Conceptual slides and reading assignments are reviewed beforehand, leaving live session times open for dynamic discussion and guided diagrams.</p>
+                    </div>
+
+                    <div class="premium-card">
+                        <h4>Visual Network Emulation</h4>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">We use simple simulation software to make data packets, MAC tables, and router pathways highly visual and easy to follow.</p>
+                    </div>
+
+                    <div class="premium-card">
+                        <h4>Concept Consolidation</h4>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Short review sessions help students retain protocol structures, IP divisions, and logical definitions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONCLUSION -->
+        <section id="conclusion">
+            <div class="wrapper" style="text-align: center;">
+                <h2 style="font-size: 2.2rem; margin-bottom: 1.5rem;">Ready to Build Fundamental Networking Familiarity?</h2>
+                <p style="max-width: 650px; margin: 0 auto 2.5rem auto; color: var(--text-secondary);">Implement this structured training program inside your company, technical group, or college to prepare students with essential network vocabulary.</p>
+                <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <a href="javascript:window.print();" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Print Curriculum to PDF
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="wrapper">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <div class="footer-logo">Curriculum.</div>
+                    <p class="footer-copy">Introductory IT Concepts & Foundational Networking Curriculums. All rights reserved.</p>
+                </div>
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Syllabus Version 1.1 | Foundational Concept Familiarization Course</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="toTopBtn" aria-label="Scroll to top">
+        ▲
+    </button>
+
+    <!-- INTERACTIVE JAVASCRIPT -->
+    <script>
+        // BACKGROUND NEURAL NETWORK PARTICLES
+        const canvas = document.getElementById('network-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.radius = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(6, 182, 212, 0.4)';
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(60, Math.floor((canvas.width * canvas.height) / 25000));
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Connect lines
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(6, 182, 212, ${0.15 * (1 - distance / 120)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // SCROLL EFFECTS & STAT COUNTERS
+        const statNumbers = document.querySelectorAll('.stat-number');
+        let animatedStats = false;
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !animatedStats) {
+                    animateCounters();
+                    animatedStats = true;
+                }
+            });
+        }, observerOptions);
+
+        const statsSection = document.querySelector('.stats-grid');
+        if (statsSection) {
+            counterObserver.observe(statsSection);
+        }
+
+        function animateCounters() {
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-target'));
+                const duration = 1500; // ms
+                const increment = target / (duration / 16);
+                let current = 0;
+
+                const updateCount = () => {
+                    current += increment;
+                    if (current < target) {
+                        stat.textContent = Math.ceil(current);
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        stat.textContent = target + (target === 30 ? ' Hrs' : '+');
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // TRIGGER SKILL PROGRESS BARS ON SCROLL
+        const progressBars = document.querySelectorAll('.skill-progress-fill');
+        const progressObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const width = entry.target.getAttribute('data-width');
+                    entry.target.style.width = width;
+                }
+            });
+        }, observerOptions);
+
+        progressBars.forEach(bar => progressObserver.observe(bar));
+
+        // EXPANDABLE ACCORDION FOR DETAILED SYLLABUS
+        const moduleCards = document.querySelectorAll('.curriculum-module-card');
+        moduleCards.forEach(card => {
+            const header = card.querySelector('.module-header');
+            const body = card.querySelector('.module-body');
+
+            header.addEventListener('click', () => {
+                const isExpanded = card.classList.contains('expanded');
+                
+                // Collapse all first for a clean experience
+                moduleCards.forEach(c => {
+                    c.classList.remove('expanded');
+                    c.querySelector('.module-body').style.maxHeight = null;
+                });
+
+                if (!isExpanded) {
+                    card.classList.add('expanded');
+                    body.style.maxHeight = body.scrollHeight + "px";
+                }
+            });
+        });
+
+        // Expand first module automatically as reference
+        if (moduleCards.length > 0) {
+            moduleCards[0].classList.add('expanded');
+            const firstBody = moduleCards[0].querySelector('.module-body');
+            firstBody.style.maxHeight = firstBody.scrollHeight + "px";
+        }
+
+        // NAVIGATION ACTIVE STATE & SMOOTH SCROLLING
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 120)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').slice(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Back to top button visibility
+            const toTopBtn = document.getElementById('toTopBtn');
+            if (pageYOffset > 500) {
+                toTopBtn.classList.add('show');
+            } else {
+                toTopBtn.classList.remove('show');
+            }
+        });
+
+        // TO TOP TRIGGER
+        document.getElementById('toTopBtn').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // MOBILE MENU NAVIGATION
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            menuToggle.classList.toggle('active');
+        });
+
+        // Close menu on link click
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                menuToggle.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
